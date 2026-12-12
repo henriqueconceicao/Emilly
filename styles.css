@@ -524,6 +524,7 @@
     }
     .photo-viewer.is-video img { display: none; }
     .photo-viewer.is-video video { display: block; }
+    .photo-viewer.is-video-fallback img { display: block; }
     .video-error {
       margin: 10px 0 0;
       color: #f0c4bd;

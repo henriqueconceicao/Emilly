@@ -4,7 +4,7 @@ const apps = [
         { type: "image", src: "assets/foto-galeria.jpg", alt: "Primeira foto da galeria" },
         { type: "image", src: "assets/foto-galeria-2.jpg", alt: "Segunda foto da galeria" },
         { type: "image", src: "assets/foto-galeria-3.jpg", alt: "Terceira foto da galeria" },
-        { type: "video", src: "imagens/VID-20261120-WA0098.mp4", alt: "Vídeo da galeria" }
+        { type: "video", src: "imagens/VID-20261120-WA0098-compatible.mp4", webmSrc: "imagens/VID-20261120-WA0098.webm", fallbackSrc: "imagens/VID-20261120-WA0098-preview.gif", alt: "Vídeo da galeria" }
       ] },
       { name: "Safari", icon: "🧭", title: "Safari", copy: "Uma prévia do navegador do iPhone.", cardTitle: "Navegar na internet", cardText: "Para manter esta demonstração simples, os links externos não estão ativados." },
       { name: "Música", icon: "🎵", title: "Música", copy: "Seus álbuns e playlists ficariam por aqui.", cardTitle: "Escolha uma música", cardText: "O player é ilustrativo e não reproduz áudio." },
@@ -145,7 +145,10 @@ const apps = [
           const preview = item.type === "video"
             ? '<span class="video-thumbnail" aria-hidden="true"><span>▶</span><span>Vídeo</span></span>'
             : '<img src="' + item.src + '" alt="' + item.alt + '">';
-          return '<button class="photo-link" type="button" data-media-type="' + item.type + '" data-media-src="' + item.src + '" data-media-alt="' + item.alt + '" aria-label="' + label + '">' + preview + '</button>';
+          const extraSources = item.type === "video"
+            ? ' data-media-webm-src="' + item.webmSrc + '" data-media-fallback-src="' + item.fallbackSrc + '"'
+            : "";
+          return '<button class="photo-link" type="button" data-media-type="' + item.type + '" data-media-src="' + item.src + '" data-media-alt="' + item.alt + '"' + extraSources + ' aria-label="' + label + '">' + preview + '</button>';
         }).join("");
         appCard.innerHTML = '<strong>' + app.cardTitle + '</strong><div class="photo-grid">' + thumbnails + '</div><span class="photo-hint">' + app.cardText + '</span>';
       } else if (app.weather) {
@@ -188,20 +191,17 @@ const apps = [
       const videoError = document.getElementById("video-error");
       const isVideo = photoButton.dataset.mediaType === "video";
       photoViewer.classList.toggle("is-video", isVideo);
+      photoViewer.classList.remove("is-video-fallback");
       videoError.hidden = true;
       galleryVideo.pause();
       galleryVideo.removeAttribute("src");
       galleryVideo.load();
       if (isVideo) {
-        galleryVideo.src = photoButton.dataset.mediaSrc;
-        galleryVideo.load();
-        const playback = galleryVideo.play();
-        if (playback) {
-          playback.catch(function (error) {
-            console.error("Não foi possível reproduzir o vídeo da galeria.", error);
-            videoError.hidden = false;
-          });
-        }
+        const sources = [
+          { src: photoButton.dataset.mediaSrc, type: "video/mp4" },
+          { src: photoButton.dataset.mediaWebmSrc, type: "video/webm" }
+        ].filter(function (source) { return galleryVideo.canPlayType(source.type) !== ""; });
+        playGalleryVideo(photoButton, sources, 0);
       } else {
         fullPhoto.src = photoButton.dataset.mediaSrc;
         fullPhoto.alt = photoButton.dataset.mediaAlt;
@@ -211,9 +211,46 @@ const apps = [
       photoViewerClose.focus();
     });
 
+    function showAnimatedVideoFallback(photoButton, error) {
+      const galleryVideo = document.getElementById("gallery-video");
+      const fullPhoto = photoViewer.querySelector("img");
+      const videoError = document.getElementById("video-error");
+
+      console.warn("O navegador não conseguiu reproduzir o vídeo; exibindo a prévia animada.", error);
+      galleryVideo.pause();
+      galleryVideo.removeAttribute("src");
+      galleryVideo.load();
+      photoViewer.classList.remove("is-video");
+      photoViewer.classList.add("is-video-fallback");
+      fullPhoto.src = photoButton.dataset.mediaFallbackSrc;
+      fullPhoto.alt = "Prévia animada do vídeo, sem áudio";
+      videoError.textContent = "A reprodução com áudio não está disponível neste navegador; exibindo uma prévia animada.";
+      videoError.hidden = false;
+    }
+
+    function playGalleryVideo(photoButton, sources, index, playbackError) {
+      if (index >= sources.length) {
+        showAnimatedVideoFallback(photoButton, playbackError || new Error("Nenhum formato de vídeo compatível está disponível."));
+        return;
+      }
+
+      const galleryVideo = document.getElementById("gallery-video");
+      galleryVideo.src = sources[index].src;
+      galleryVideo.load();
+      const playback = galleryVideo.play();
+      if (playback) {
+        playback.catch(function (error) {
+          if (photoViewer.classList.contains("is-open") && activePhotoButton === photoButton) {
+            playGalleryVideo(photoButton, sources, index + 1, error);
+          }
+        });
+      }
+    }
+
     function closePhotoViewer() {
       photoViewer.classList.remove("is-open");
       photoViewer.classList.remove("is-video");
+      photoViewer.classList.remove("is-video-fallback");
       photoViewer.setAttribute("aria-hidden", "true");
       const galleryVideo = document.getElementById("gallery-video");
       galleryVideo.pause();
