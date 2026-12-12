@@ -1,9 +1,10 @@
 const apps = [
-      { name: "Mensagens", icon: "💬", title: "Mensagens", copy: "Suas conversas aparecem aqui.", cardTitle: "Nenhuma mensagem nova", cardText: "Esta tela é só uma prévia; nenhuma mensagem é enviada ou recebida." },
-      { name: "Fotos", icon: "🌄", title: "Fotos", copy: "Um lugar para rever suas fotos e vídeos.", cardTitle: "Sua biblioteca", cardText: "Toque em uma foto para abri-la em tamanho maior.", images: [
-        { src: "assets/foto-galeria.jpg", alt: "Primeira foto da galeria" },
-        { src: "assets/foto-galeria-2.jpg", alt: "Segunda foto da galeria" },
-        { src: "assets/foto-galeria-3.jpg", alt: "Terceira foto da galeria" }
+      { name: "Mensagens", icon: "💬", title: "Mensagens", copy: "Uma mensagem especial para você.", cardTitle: "Com carinho", cardText: "Você é uma mulher foda pra caralho, guerreira, trabalhadora, independente, e merece o mundo. Nunca esqueça disso", animatedHeart: true },
+      { name: "Fotos", icon: "🌄", title: "Fotos", copy: "Um lugar para rever suas fotos e vídeos.", cardTitle: "Sua biblioteca", cardText: "Toque em uma foto ou vídeo para abrir.", media: [
+        { type: "image", src: "assets/foto-galeria.jpg", alt: "Primeira foto da galeria" },
+        { type: "image", src: "assets/foto-galeria-2.jpg", alt: "Segunda foto da galeria" },
+        { type: "image", src: "assets/foto-galeria-3.jpg", alt: "Terceira foto da galeria" },
+        { type: "video", src: "imagens/VID-20261120-WA0098.mp4", alt: "Vídeo da galeria" }
       ] },
       { name: "Safari", icon: "🧭", title: "Safari", copy: "Uma prévia do navegador do iPhone.", cardTitle: "Navegar na internet", cardText: "Para manter esta demonstração simples, os links externos não estão ativados." },
       { name: "Música", icon: "🎵", title: "Música", copy: "Seus álbuns e playlists ficariam por aqui.", cardTitle: "Escolha uma música", cardText: "O player é ilustrativo e não reproduz áudio." },
@@ -136,9 +137,15 @@ const apps = [
       appCard.dataset.appName = app.name;
       document.getElementById("app-title").textContent = app.title;
       document.getElementById("app-copy").textContent = app.copy;
-      if (app.images) {
-        const thumbnails = app.images.map(function (image, index) {
-          return '<button class="photo-link" type="button" data-photo-src="' + image.src + '" data-photo-alt="' + image.alt + '" aria-label="Abrir foto ' + (index + 1) + ' em tamanho maior"><img src="' + image.src + '" alt="' + image.alt + '"></button>';
+      if (app.media) {
+        const thumbnails = app.media.map(function (item, index) {
+          const label = item.type === "video"
+            ? "Reproduzir vídeo"
+            : "Abrir foto " + (index + 1);
+          const preview = item.type === "video"
+            ? '<span class="video-thumbnail" aria-hidden="true"><span>▶</span><span>Vídeo</span></span>'
+            : '<img src="' + item.src + '" alt="' + item.alt + '">';
+          return '<button class="photo-link" type="button" data-media-type="' + item.type + '" data-media-src="' + item.src + '" data-media-alt="' + item.alt + '" aria-label="' + label + '">' + preview + '</button>';
         }).join("");
         appCard.innerHTML = '<strong>' + app.cardTitle + '</strong><div class="photo-grid">' + thumbnails + '</div><span class="photo-hint">' + app.cardText + '</span>';
       } else if (app.weather) {
@@ -153,6 +160,10 @@ const apps = [
           '</div>' +
           '<div class="weather-updated" id="weather-updated">Dados de Open-Meteo</div>' +
           '<button class="weather-refresh" type="button">Atualizar agora</button>';
+      } else if (app.animatedHeart) {
+        appCard.innerHTML =
+          '<strong>' + app.cardTitle + '</strong>' +
+          '<p class="message-copy">' + app.cardText + ' <span class="animated-heart" role="img" aria-label="coração">❤️</span></p>';
       } else {
         appCard.innerHTML = "<strong>" + app.cardTitle + "</strong>" + app.cardText;
       }
@@ -173,8 +184,28 @@ const apps = [
       if (!photoButton) return;
       activePhotoButton = photoButton;
       const fullPhoto = photoViewer.querySelector("img");
-      fullPhoto.src = photoButton.dataset.photoSrc;
-      fullPhoto.alt = photoButton.dataset.photoAlt;
+      const galleryVideo = document.getElementById("gallery-video");
+      const videoError = document.getElementById("video-error");
+      const isVideo = photoButton.dataset.mediaType === "video";
+      photoViewer.classList.toggle("is-video", isVideo);
+      videoError.hidden = true;
+      galleryVideo.pause();
+      galleryVideo.removeAttribute("src");
+      galleryVideo.load();
+      if (isVideo) {
+        galleryVideo.src = photoButton.dataset.mediaSrc;
+        galleryVideo.load();
+        const playback = galleryVideo.play();
+        if (playback) {
+          playback.catch(function (error) {
+            console.error("Não foi possível reproduzir o vídeo da galeria.", error);
+            videoError.hidden = false;
+          });
+        }
+      } else {
+        fullPhoto.src = photoButton.dataset.mediaSrc;
+        fullPhoto.alt = photoButton.dataset.mediaAlt;
+      }
       photoViewer.classList.add("is-open");
       photoViewer.setAttribute("aria-hidden", "false");
       photoViewerClose.focus();
@@ -182,7 +213,12 @@ const apps = [
 
     function closePhotoViewer() {
       photoViewer.classList.remove("is-open");
+      photoViewer.classList.remove("is-video");
       photoViewer.setAttribute("aria-hidden", "true");
+      const galleryVideo = document.getElementById("gallery-video");
+      galleryVideo.pause();
+      galleryVideo.removeAttribute("src");
+      galleryVideo.load();
       activePhotoButton.focus();
     }
 

@@ -479,6 +479,18 @@
       object-fit: cover;
       object-position: center 35%;
     }
+    .video-thumbnail {
+      display: flex;
+      aspect-ratio: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: #fff;
+      background: linear-gradient(145deg, #454b43, #20251f);
+      font-size: 10px;
+    }
+    .video-thumbnail span:first-child { font-size: 22px; }
     .photo-hint {
       display: block;
       margin-top: 8px;
@@ -502,6 +514,21 @@
       max-height: 100%;
       object-fit: contain;
       border-radius: 10px;
+    }
+    .photo-viewer video {
+      display: none;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+      background: #000;
+    }
+    .photo-viewer.is-video img { display: none; }
+    .photo-viewer.is-video video { display: block; }
+    .video-error {
+      margin: 10px 0 0;
+      color: #f0c4bd;
+      font-size: 10px;
+      text-align: center;
     }
     .photo-viewer-close {
       position: absolute;
@@ -581,6 +608,21 @@
       outline: 2px solid #d3dfc5;
       outline-offset: 3px;
     }
+    .message-copy {
+      margin: 0;
+      color: #d0d2ca;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .animated-heart {
+      display: inline-block;
+      transform-origin: center;
+      animation: heart-pulse 1.1s ease-in-out infinite;
+    }
+    @keyframes heart-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+    }
 
     .details { align-self: center; max-width: 240px; }
     .details h2 { margin: 0 0 17px; font-size: 13px; font-weight: 650; }
@@ -625,4 +667,5 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       .lock-notification { animation: none; }
+      .animated-heart { animation: none; }
     }
