@@ -1,6 +1,9 @@
 const apps = [
       { name: "Mensagens", icon: "💬", title: "Mensagens", copy: "Suas conversas aparecem aqui.", cardTitle: "Nenhuma mensagem nova", cardText: "Esta tela é só uma prévia; nenhuma mensagem é enviada ou recebida." },
-      { name: "Fotos", icon: "🌄", title: "Fotos", copy: "Um lugar para rever suas fotos e vídeos.", cardTitle: "Foto recente", cardText: "Toque na foto para abri-la em tamanho maior.", image: "assets/foto-galeria.jpg" },
+      { name: "Fotos", icon: "🌄", title: "Fotos", copy: "Um lugar para rever suas fotos e vídeos.", cardTitle: "Sua biblioteca", cardText: "Toque em uma foto para abri-la em tamanho maior.", images: [
+        { src: "assets/foto-galeria.jpg", alt: "Primeira foto da galeria" },
+        { src: "assets/foto-galeria-2.jpg", alt: "Segunda foto da galeria" }
+      ] },
       { name: "Safari", icon: "🧭", title: "Safari", copy: "Uma prévia do navegador do iPhone.", cardTitle: "Navegar na internet", cardText: "Para manter esta demonstração simples, os links externos não estão ativados." },
       { name: "Música", icon: "🎵", title: "Música", copy: "Seus álbuns e playlists ficariam por aqui.", cardTitle: "Escolha uma música", cardText: "O player é ilustrativo e não reproduz áudio." },
       { name: "Mapas", icon: "🗺️", title: "Mapas", copy: "Veja como seria abrir o app Mapas.", cardTitle: "Sua próxima parada", cardText: "Esta demonstração não usa sua localização nem traça rotas." },
@@ -17,6 +20,7 @@ const apps = [
     const appCard = document.getElementById("app-card");
     const photoViewer = document.getElementById("photo-viewer");
     const photoViewerClose = document.getElementById("photo-viewer-close");
+    let activePhotoButton;
 
     function createAppButton(app, inDock) {
       const button = document.createElement("button");
@@ -49,8 +53,11 @@ const apps = [
       document.getElementById("app-title").textContent = app.title;
       document.getElementById("app-copy").textContent = app.copy;
       const appCard = document.getElementById("app-card");
-      if (app.image) {
-        appCard.innerHTML = '<strong>' + app.cardTitle + '</strong><button class="photo-link" type="button" aria-label="Abrir foto em tamanho maior"><img src="' + app.image + '" alt=""></button><span class="photo-hint">' + app.cardText + '</span>';
+      if (app.images) {
+        const thumbnails = app.images.map(function (image, index) {
+          return '<button class="photo-link" type="button" data-photo-src="' + image.src + '" data-photo-alt="' + image.alt + '" aria-label="Abrir foto ' + (index + 1) + ' em tamanho maior"><img src="' + image.src + '" alt="' + image.alt + '"></button>';
+        }).join("");
+        appCard.innerHTML = '<strong>' + app.cardTitle + '</strong><div class="photo-grid">' + thumbnails + '</div><span class="photo-hint">' + app.cardText + '</span>';
       } else {
         appCard.innerHTML = "<strong>" + app.cardTitle + "</strong>" + app.cardText;
       }
@@ -59,7 +66,12 @@ const apps = [
     }
 
     appCard.addEventListener("click", function (event) {
-      if (!event.target.closest(".photo-link")) return;
+      const photoButton = event.target.closest(".photo-link");
+      if (!photoButton) return;
+      activePhotoButton = photoButton;
+      const fullPhoto = photoViewer.querySelector("img");
+      fullPhoto.src = photoButton.dataset.photoSrc;
+      fullPhoto.alt = photoButton.dataset.photoAlt;
       photoViewer.classList.add("is-open");
       photoViewer.setAttribute("aria-hidden", "false");
       photoViewerClose.focus();
@@ -68,7 +80,7 @@ const apps = [
     function closePhotoViewer() {
       photoViewer.classList.remove("is-open");
       photoViewer.setAttribute("aria-hidden", "true");
-      appCard.querySelector(".photo-link").focus();
+      activePhotoButton.focus();
     }
 
     photoViewerClose.addEventListener("click", closePhotoViewer);
