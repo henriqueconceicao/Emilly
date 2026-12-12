@@ -187,8 +187,8 @@
       overflow: hidden;
       border-radius: 40px;
       background:
-        radial-gradient(ellipse at 72% 38%, rgba(255,238,193,.8), transparent 20%),
-        linear-gradient(180deg, #a9c2b6 0%, #d5cbb0 38%, #e4b996 62%, #8e9984 100%);
+        linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.02) 42%, rgba(0,0,0,.18)),
+        url("assets/wallpaper.jpg") center center / cover no-repeat;
       isolation: isolate;
     }
 
@@ -198,10 +198,7 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background:
-        radial-gradient(ellipse 125% 34% at 20% 104%, rgba(111,132,104,.92) 0 63%, transparent 64%),
-        radial-gradient(ellipse 140% 43% at 82% 111%, rgba(53,72,61,.9) 0 60%, transparent 61%),
-        linear-gradient(160deg, rgba(255,255,255,.1), transparent 40%, rgba(20,25,24,.24));
+      background: linear-gradient(160deg, rgba(255,255,255,.08), transparent 40%, rgba(20,25,24,.12));
     }
 
     .island {
@@ -355,6 +352,7 @@
       display: none;
       flex-direction: column;
       padding: 74px 17px 26px;
+      color: #fff;
     }
     .welcome {
       margin: 3px 0 24px;
