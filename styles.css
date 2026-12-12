@@ -289,6 +289,13 @@
       background: rgba(36,43,38,.44);
       text-align: left;
       backdrop-filter: blur(18px);
+      animation: reminder-shake 2s ease-in-out;
+    }
+
+    @keyframes reminder-shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+      20%, 40%, 60%, 80% { transform: translateX(3px); }
     }
 
     .notification-heading {
@@ -421,6 +428,7 @@
       display: none;
       flex-direction: column;
       padding: 70px 20px 24px;
+      color: #fff;
       background: linear-gradient(160deg, rgba(37,43,38,.96), rgba(25,31,27,.98));
     }
     .back-button {
@@ -467,7 +475,7 @@
     .photo-link img {
       display: block;
       width: 100%;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 1;
       object-fit: cover;
       object-position: center 35%;
     }
@@ -508,6 +516,68 @@
       font-size: 11px;
     }
     .photo-viewer-close:focus-visible {
+      outline: 2px solid #d3dfc5;
+      outline-offset: 3px;
+    }
+    .weather-location {
+      color: #d0d2ca;
+      font-size: 10px;
+    }
+    .weather-current {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 2px;
+    }
+    .weather-icon { font-size: 35px; }
+    .weather-temperature {
+      font-size: 38px !important;
+      font-weight: 350;
+      letter-spacing: -.06em;
+      line-height: 1;
+    }
+    .weather-condition {
+      margin: 4px 0 14px;
+      color: #d0d2ca;
+      font-size: 11px;
+    }
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .weather-metrics > div {
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.07);
+    }
+    .weather-metrics span {
+      display: block;
+      color: #bfc2b8;
+      font-size: 9px;
+    }
+    .weather-metrics strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+    }
+    .weather-updated {
+      margin-top: 10px;
+      color: #bfc2b8;
+      font-size: 8px;
+    }
+    .weather-refresh {
+      margin-top: 10px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 8px;
+      color: #d3dfc5;
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+      font: inherit;
+      font-size: 9px;
+    }
+    .weather-refresh:focus-visible {
       outline: 2px solid #d3dfc5;
       outline-offset: 3px;
     }
@@ -554,4 +624,5 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .lock-notification { animation: none; }
     }

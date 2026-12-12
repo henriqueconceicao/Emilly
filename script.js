@@ -2,12 +2,13 @@ const apps = [
       { name: "Mensagens", icon: "💬", title: "Mensagens", copy: "Suas conversas aparecem aqui.", cardTitle: "Nenhuma mensagem nova", cardText: "Esta tela é só uma prévia; nenhuma mensagem é enviada ou recebida." },
       { name: "Fotos", icon: "🌄", title: "Fotos", copy: "Um lugar para rever suas fotos e vídeos.", cardTitle: "Sua biblioteca", cardText: "Toque em uma foto para abri-la em tamanho maior.", images: [
         { src: "assets/foto-galeria.jpg", alt: "Primeira foto da galeria" },
-        { src: "assets/foto-galeria-2.jpg", alt: "Segunda foto da galeria" }
+        { src: "assets/foto-galeria-2.jpg", alt: "Segunda foto da galeria" },
+        { src: "assets/foto-galeria-3.jpg", alt: "Terceira foto da galeria" }
       ] },
       { name: "Safari", icon: "🧭", title: "Safari", copy: "Uma prévia do navegador do iPhone.", cardTitle: "Navegar na internet", cardText: "Para manter esta demonstração simples, os links externos não estão ativados." },
       { name: "Música", icon: "🎵", title: "Música", copy: "Seus álbuns e playlists ficariam por aqui.", cardTitle: "Escolha uma música", cardText: "O player é ilustrativo e não reproduz áudio." },
       { name: "Mapas", icon: "🗺️", title: "Mapas", copy: "Veja como seria abrir o app Mapas.", cardTitle: "Sua próxima parada", cardText: "Esta demonstração não usa sua localização nem traça rotas." },
-      { name: "Clima", icon: "☀️", title: "Clima", copy: "Uma olhada rápida na previsão do tempo.", cardTitle: "Clima da sua cidade", cardText: "A previsão não está conectada a dados em tempo real." },
+      { name: "Clima", icon: "☀️", title: "Clima", copy: "Condições atuais em Salvador, Bahia.", weather: true },
       { name: "Notas", icon: "📝", title: "Notas", copy: "Anote uma ideia antes que ela escape.", cardTitle: "Uma nota de exemplo", cardText: "Suas notas não são salvas nesta demonstração." },
       { name: "Ajustes", icon: "⚙️", title: "Ajustes", copy: "As principais opções do aparelho ficariam aqui.", cardTitle: "Tudo em ordem", cardText: "Esta tela é apenas ilustrativa; nenhuma configuração será alterada." }
     ];
@@ -21,6 +22,39 @@ const apps = [
     const photoViewer = document.getElementById("photo-viewer");
     const photoViewerClose = document.getElementById("photo-viewer-close");
     let activePhotoButton;
+    let weatherRefreshTimer = null;
+    const salvadorWeatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=-12.9714&longitude=-38.5014&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=celsius&wind_speed_unit=kmh&timezone=America%2FSao_Paulo";
+
+    const weatherDescriptions = {
+      0: ["Céu limpo", "☀️"],
+      1: ["Predomínio de sol", "🌤️"],
+      2: ["Parcialmente nublado", "⛅"],
+      3: ["Nublado", "☁️"],
+      45: ["Neblina", "🌫️"],
+      48: ["Neblina com geada", "🌫️"],
+      51: ["Garoa leve", "🌦️"],
+      53: ["Garoa moderada", "🌦️"],
+      55: ["Garoa intensa", "🌧️"],
+      56: ["Garoa congelante leve", "🌧️"],
+      57: ["Garoa congelante intensa", "🌧️"],
+      61: ["Chuva leve", "🌦️"],
+      63: ["Chuva moderada", "🌧️"],
+      65: ["Chuva intensa", "🌧️"],
+      66: ["Chuva congelante leve", "🌧️"],
+      67: ["Chuva congelante intensa", "🌧️"],
+      71: ["Neve leve", "🌨️"],
+      73: ["Neve moderada", "🌨️"],
+      75: ["Neve intensa", "❄️"],
+      77: ["Grãos de neve", "🌨️"],
+      80: ["Pancadas de chuva leves", "🌦️"],
+      81: ["Pancadas de chuva moderadas", "🌧️"],
+      82: ["Pancadas de chuva fortes", "🌧️"],
+      85: ["Pancadas de neve leves", "🌨️"],
+      86: ["Pancadas de neve fortes", "❄️"],
+      95: ["Trovoadas", "⛈️"],
+      96: ["Trovoadas com granizo leve", "⛈️"],
+      99: ["Trovoadas com granizo forte", "⛈️"]
+    };
 
     function createAppButton(app, inDock) {
       const button = document.createElement("button");
@@ -49,23 +83,92 @@ const apps = [
       });
     }
 
+    async function updateSalvadorWeather() {
+      const condition = appCard.querySelector("#weather-condition");
+      if (!condition) return;
+
+      condition.textContent = "Buscando condições atuais...";
+      try {
+        const response = await fetch(salvadorWeatherUrl);
+        if (!response.ok) {
+          throw new Error("O serviço de clima respondeu com status " + response.status + ".");
+        }
+
+        const result = await response.json();
+        const current = result.current;
+        if (!current ||
+            !Number.isFinite(current.temperature_2m) ||
+            !Number.isFinite(current.apparent_temperature) ||
+            !Number.isFinite(current.relative_humidity_2m) ||
+            !Number.isFinite(current.wind_speed_10m) ||
+            !Number.isFinite(current.weather_code) ||
+            typeof current.time !== "string") {
+          throw new Error("A resposta do serviço de clima está incompleta.");
+        }
+
+        if (appCard.dataset.appName !== "Clima") return;
+        const description = weatherDescriptions[current.weather_code] || ["Condição atual indisponível", "🌡️"];
+        appCard.querySelector("#weather-icon").textContent = description[1];
+        appCard.querySelector("#weather-temperature").textContent = Math.round(current.temperature_2m) + "°";
+        condition.textContent = description[0];
+        appCard.querySelector("#weather-feels").textContent = Math.round(current.apparent_temperature) + "°";
+        appCard.querySelector("#weather-humidity").textContent = Math.round(current.relative_humidity_2m) + "%";
+        appCard.querySelector("#weather-wind").textContent = Math.round(current.wind_speed_10m) + " km/h";
+        const observationTime = current.time.match(/T(\d{2}:\d{2})/);
+        appCard.querySelector("#weather-updated").textContent =
+          observationTime
+            ? "Dados de Open-Meteo · observado às " + observationTime[1]
+            : "Dados atuais de Open-Meteo";
+      } catch (error) {
+        console.error("Não foi possível atualizar o clima de Salvador.", error);
+        if (appCard.dataset.appName === "Clima") {
+          condition.textContent = "Não foi possível carregar o clima. Confira a conexão e tente novamente.";
+          appCard.querySelector("#weather-updated").textContent = "Dados de Open-Meteo";
+        }
+      }
+    }
+
     function openApp(app) {
+      if (weatherRefreshTimer !== null) {
+        window.clearInterval(weatherRefreshTimer);
+        weatherRefreshTimer = null;
+      }
+      appCard.dataset.appName = app.name;
       document.getElementById("app-title").textContent = app.title;
       document.getElementById("app-copy").textContent = app.copy;
-      const appCard = document.getElementById("app-card");
       if (app.images) {
         const thumbnails = app.images.map(function (image, index) {
           return '<button class="photo-link" type="button" data-photo-src="' + image.src + '" data-photo-alt="' + image.alt + '" aria-label="Abrir foto ' + (index + 1) + ' em tamanho maior"><img src="' + image.src + '" alt="' + image.alt + '"></button>';
         }).join("");
         appCard.innerHTML = '<strong>' + app.cardTitle + '</strong><div class="photo-grid">' + thumbnails + '</div><span class="photo-hint">' + app.cardText + '</span>';
+      } else if (app.weather) {
+        appCard.innerHTML =
+          '<div class="weather-location">Salvador, Bahia</div>' +
+          '<div class="weather-current"><span class="weather-icon" id="weather-icon" aria-hidden="true">⌁</span><strong class="weather-temperature" id="weather-temperature">--°</strong></div>' +
+          '<p class="weather-condition" id="weather-condition" aria-live="polite">Buscando condições atuais...</p>' +
+          '<div class="weather-metrics">' +
+            '<div><span>Sensação</span><strong id="weather-feels">--°</strong></div>' +
+            '<div><span>Umidade</span><strong id="weather-humidity">--%</strong></div>' +
+            '<div><span>Vento</span><strong id="weather-wind">-- km/h</strong></div>' +
+          '</div>' +
+          '<div class="weather-updated" id="weather-updated">Dados de Open-Meteo</div>' +
+          '<button class="weather-refresh" type="button">Atualizar agora</button>';
       } else {
         appCard.innerHTML = "<strong>" + app.cardTitle + "</strong>" + app.cardText;
       }
       showView(appView);
       document.getElementById("back-button").focus();
+      if (app.weather) {
+        updateSalvadorWeather();
+        weatherRefreshTimer = window.setInterval(updateSalvadorWeather, 15 * 60 * 1000);
+      }
     }
 
     appCard.addEventListener("click", function (event) {
+      if (event.target.closest(".weather-refresh")) {
+        updateSalvadorWeather();
+        return;
+      }
       const photoButton = event.target.closest(".photo-link");
       if (!photoButton) return;
       activePhotoButton = photoButton;
@@ -96,6 +199,11 @@ const apps = [
     });
 
     document.getElementById("back-button").addEventListener("click", function () {
+      if (weatherRefreshTimer !== null) {
+        window.clearInterval(weatherRefreshTimer);
+        weatherRefreshTimer = null;
+      }
+      appCard.dataset.appName = "";
       showView(homeView);
       homeView.querySelector(".app-icon").focus();
     });
