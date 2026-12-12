@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Uma prévia no iPhone</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">e.</span> Uma prévia no iPhone</div>
+      <div class="top-label"><span class="status-dot" aria-hidden="true"></span> Feito para explorar</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <span class="eyebrow">Pode tocar</span>
+        <h1 id="page-title">Um iPhone<br>para explorar.</h1>
+        <p>Desbloqueie a tela e dê uma olhada por dentro. É uma prévia simples, feita para usar direto no navegador.</p>
+        <div class="hint">
+          <span class="hint-icon" aria-hidden="true">☝</span>
+          <span>Toque em <strong>Desbloquear</strong> para começar</span>
+        </div>
+      </section>
+
+      <div class="phone-wrap">
+        <div class="phone" aria-label="Demonstração de um iPhone">
+          <div class="screen" id="phone-screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="phone-status" aria-label="Barra de status do telefone">
+              <span id="phone-time">--:--</span>
+              <span class="status-icons" aria-hidden="true"><span class="signal">▂▄▆</span><span>◉</span><span class="battery"></span></span>
+            </div>
+
+            <section class="lock-view" id="lock-view" aria-label="Tela bloqueada">
+              <span class="lock-symbol" aria-hidden="true">⌑</span>
+              <div class="lock-date" id="lock-date"></div>
+              <div class="lock-time" id="lock-time">--:--</div>
+              <div class="lock-notification">
+                <div class="notification-heading"><span>◉ Lembretes</span><span>agora</span></div>
+                <p>Passar no mercado na volta para casa.</p>
+              </div>
+              <button class="unlock-button" id="unlock-button" type="button">Desbloquear</button>
+              <div class="lock-shortcuts" aria-hidden="true"><span class="shortcut">⌁</span><span class="shortcut">◉</span></div>
+            </section>
+
+            <section class="home-view" id="home-view" aria-label="Tela inicial" aria-hidden="true">
+              <div class="welcome">Meus apps</div>
+              <div class="app-grid" id="app-grid"></div>
+              <div class="widget">
+                <div class="widget-label">LEMBRETE</div>
+                <div class="widget-main">Lista de compras</div>
+                <div class="widget-sub">Café, frutas e pão</div>
+              </div>
+              <div class="dock" id="dock"></div>
+            </section>
+
+            <section class="app-view" id="app-view" aria-label="Aplicativo aberto" aria-hidden="true">
+              <button class="back-button" id="back-button" type="button">‹ Início</button>
+              <h2 class="app-title" id="app-title"></h2>
+              <p class="app-copy" id="app-copy"></p>
+              <div class="app-card" id="app-card"></div>
+            </section>
+
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="details" aria-label="Sobre a demonstração">
+        <h2>Uma prévia, sem complicação</h2>
+        <div class="detail-row">
+          <span class="detail-icon" aria-hidden="true">⌁</span>
+          <div><strong>Você está no controle</strong><span>Desbloqueie e toque nos ícones para navegar.</span></div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon" aria-hidden="true">◎</span>
+          <div><strong>Sem instalar nada</strong><span>A experiência abre aqui mesmo, no navegador.</span></div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon" aria-hidden="true">◇</span>
+          <div><strong>É só uma demonstração</strong><span>Não se conecta a um aparelho de verdade.</span></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">Uma experiência demonstrativa. Nenhum aparelho é conectado.</footer>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
