@@ -8,7 +8,7 @@ const apps = [
       ] },
       { name: "Safari", icon: "🧭", title: "Safari", copy: "Uma prévia do navegador do iPhone.", cardTitle: "Navegar na internet", cardText: "Para manter esta demonstração simples, os links externos não estão ativados." },
       { name: "Música", icon: "🎵", title: "Música", copy: "Seus álbuns e playlists ficariam por aqui.", cardTitle: "Escolha uma música", cardText: "O player é ilustrativo e não reproduz áudio." },
-      { name: "Mapas", icon: "🗺️", title: "Mapas", copy: "Veja como seria abrir o app Mapas.", cardTitle: "Sua próxima parada", cardText: "Esta demonstração não usa sua localização nem traça rotas." },
+      { name: "Mapas", icon: "🗺️", title: "Mapas", copy: "Quando quiser paz, carinho e boa companhia, seu lugar é aqui.", mapAddress: "Rua Pacheco de Oliveira, 47" },
       { name: "Clima", icon: "☀️", title: "Clima", copy: "Condições atuais em Salvador, Bahia.", weather: true },
       { name: "Notas", icon: "📝", title: "Notas", copy: "Anote uma ideia antes que ela escape.", cardTitle: "Uma nota de exemplo", cardText: "Suas notas não são salvas nesta demonstração." },
       { name: "Ajustes", icon: "⚙️", title: "Ajustes", copy: "As principais opções do aparelho ficariam aqui.", cardTitle: "Tudo em ordem", cardText: "Esta tela é apenas ilustrativa; nenhuma configuração será alterada." }
@@ -167,6 +167,12 @@ const apps = [
         appCard.innerHTML =
           '<strong>' + app.cardTitle + '</strong>' +
           '<p class="message-copy">' + app.cardText + ' <span class="animated-heart" role="img" aria-label="coração">❤️</span></p>';
+      } else if (app.mapAddress) {
+        const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(app.mapAddress);
+        appCard.innerHTML =
+          '<strong>Seu lugar</strong>' +
+          '<p class="maps-address">' + app.mapAddress + '</p>' +
+          '<a class="maps-link" href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir ' + app.mapAddress + ' no Google Maps">Ver no Google Maps <span aria-hidden="true">↗</span></a>';
       } else {
         appCard.innerHTML = "<strong>" + app.cardTitle + "</strong>" + app.cardText;
       }
